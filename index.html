@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבחן מסכם בלשון</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #f8fafc;
+        }
+        .question-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .input-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        .feedback {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .explanation {
+            display: block;
+            margin-top: 0.5rem;
+            font-weight: bold;
+            color: #475569;
+        }
+        .correct { background-color: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .incorrect { background-color: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .section-title {
+            color: #1e293b;
+            border-right: 4px solid #4f46e5;
+            padding-right: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .highlight {
+            font-weight: bold;
+            text-decoration: underline;
+            color: #4f46e5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f1f5f9;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .conjunction-word {
+            background-color: #fef08a;
+            padding: 0 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-indigo-900 mb-2">מבחן מסכם בלשון</h1>
+            <p class="text-gray-600">הפועל (שלמים), שם העצם (דרכי תצורה) ומילות קישור</p>
+        </header>
+
+        <!-- פרק ראשון -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold section-title">פרק ראשון: הפועל - גזרת השלמים (30 נקודות)</h2>
+            <div id="verb-questions"></div>
+        </section>
+
+        <!-- פרק שני -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold section-title">פרק שני: שם העצם - דרכי תצורה (20 נקודות)</h2>
+            <p class="mb-6 text-gray-700 font-semibold">לפניכם 5 קטעים. סמנו בטבלה את דרך התצורה המתאימה לכל מילה מודגשת.</p>
+            <div id="noun-questions-container"></div>
+        </section>
+
+        <!-- פרק שלישי -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold section-title">פרק שלישי: מילות קישור (50 נקודות)</h2>
+            <h3 class="text-xl font-semibold mb-4 text-indigo-800">חלק א': השלמת מילת קישור מתאימה</h3>
+            <div id="conjunction-questions"></div>
+            
+            <h3 class="text-xl font-semibold mb-4 mt-8 text-indigo-800">חלק ב': בחירת מילת קישור נרדפת</h3>
+            <p class="mb-4 text-gray-600 font-medium">עבור כל משפט, בחרו את המילה שיכולה להחליף את המילה המודגשת מבלי לשנות את המשמעות:</p>
+            <div id="conjunction-replacement-questions"></div>
+        </section>
+
+        <div class="text-center mb-20">
+            <button onclick="checkAll()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full shadow-xl transition duration-300 transform hover:scale-105">
+                בדוק תשובות וחשב ציון
+            </button>
+            <div id="final-score" class="mt-8 p-6 bg-white rounded-xl shadow-inner text-2xl font-bold text-indigo-900 hidden border-2 border-indigo-200"></div>
+        </div>
+    </div>
+
+    <script>
+        // פרק ראשון - הפועל
+        const verbData = [
+            { 
+                original: "הילדים **הִתְלַבְּשׁוּ** במהירות לטיול.", 
+                target: "זה קשה מאוד ______ תינוק שזז כל הזמן. (בניין הִפְעִיל)",
+                root: "לבש", binyan: "התפעל", completion: "להלביש",
+                explanation: "התלבשו (התפעל) -> להלביש (הפעיל)."
+            },
+            { 
+                original: "התלמידים **שָׁמְעוּ** את הצלצול.", 
+                target: "אם תדבר חלש, קולך לא ______ בקצה השני של האולם. (בניין נִפְעַל)",
+                root: "שמע", binyan: "פעל", completion: "יישמע",
+                explanation: "שמעו (פעל) -> יישמע (נפעל, כתיב מלא ללא ניקוד)."
+            },
+            { 
+                original: "הקוסם **הִדְהִים** את הקהל בביצועיו.", 
+                target: "כולנו ______ מהיכולות המקצועיות שלו. (בניין נִפְעַל)",
+                root: "דהם", binyan: "הפעיל", completion: "נדהמו",
+                explanation: "הדהים (הפעיל) -> נדהמו (נפעל)."
+            },
+            { 
+                original: "ההנהלה **מְאַשֶּׁרֶת** את התקציב כעת.", 
+                target: "התקציב ______ על ידי הוועדה אתמול. (בניין פֻּעַל)",
+                root: "אשר", binyan: "פיעל", completion: "אושר",
+                explanation: "מאשרת (פיעל) -> אושר (פועל)."
+            },
+            { 
+                original: "החדשות **הֻפְתְּעוּ** את כולם.", 
+                target: "אני לא אוהב שמישהו ______ אותי בלי הודעה מראש. (בניין הִפְעִיל)",
+                root: "פתע", binyan: "הופעל", completion: "מפתיע",
+                explanation: "הופתעו (הופעל) -> מפתיע (הפעיל)."
+            }
+        ];
+
+        // פרק שני - שם העצם
+        const nounSections = [
+            {
+                id: 1,
+                text: "נֶלְסוֹן מַנְדֶלָה למד <span class='highlight'>מִשְׁפָּטִים</span> ב<span class='highlight'>אוּנִיבֶרְסִיטָה</span>. הוא היה עורך הדין השחור הראשון בדרום-אפריקה, שהיה בבעלונו <span class='highlight'>מִשְׂרָד</span> עורכי-דין. בשנת 1942 הוא הצטרף לתנועת ההתנגדות של השחורים, שנקראה: הקונגרס <span class='highlight'>הַלְּאוּמִּי</span> האפריקני. הודות ל<span class='highlight'>פְּעִילּוּת</span> שלו גדלה ה<span class='highlight'>תְּנוּעָה</span> מאוד.",
+                words: [
+                    { word: "משפטים", type: "שורש ומשקל", reason: "שורש ש.פ.ט במשקל מִקְטָל." },
+                    { word: "אוניברסיטה", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "משרד", type: "שורש ומשקל", reason: "שורש ש.ר.ד במשקל מִקְטָל." },
+                    { word: "הלאומי", type: "בסיס וצורן סופי", reason: "לאום + ִי." },
+                    { word: "פעילות", type: "בסיס וצורן סופי", reason: "פעיל + וּת." },
+                    { word: "תנועה", type: "שורש ומשקל", reason: "שורש נ.ו.ע במשקל תְּקוּטָה." }
+                ]
+            },
+            {
+                id: 2,
+                text: "ה<span class='highlight'>טֶלֶוִויזְיָה</span> המקומית שידרה <span class='highlight'>תָּכְנִית</span> חדשה על <span class='highlight'>חַקְלָאוּת</span> מודרנית. ה<span class='highlight'>עִתּוֹנַאי</span> הציג <span class='highlight'>מִמְצָאִים</span> מרשימים לגבי ה<span class='highlight'>יַצְואָן</span> הישראלי.",
+                words: [
+                    { word: "טלוויזיה", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "תוכנית", type: "בסיס וצורן סופי", reason: "בסיס: תוכן + צורן: ִית." },
+                    { word: "חקלאות", type: "בסיס וצורן סופי", reason: "בסיס: חקלאי + צורן: וּת." },
+                    { word: "עיתונאי", type: "בסיס וצורן סופי", reason: "בסיס: עיתון + צורן: ַאי." },
+                    { word: "ממצאים", type: "שורש ומשקל", reason: "שורש מ.צ.א במשקל מִקְטָל." },
+                    { word: "יצואן", type: "בסיס וצורן סופי", reason: "בסיס: יצוא + צורן: ָן." }
+                ]
+            },
+            {
+                id: 3,
+                text: "ב<span class='highlight'>מַעְבָּדָה</span> המרכזית נערכה <span class='highlight'>בְּדִיקָה</span> למכשיר ה<span class='highlight'>טֶלֶפוֹן</span> החדש. ה<span class='highlight'>טכנאי</span> גילה שקיימת <span class='highlight'>רְגִישׁוּת</span> גבוהה ב<span class='highlight'>מַקְלֵט</span>.",
+                words: [
+                    { word: "מעבדה", type: "שורש ומשקל", reason: "שורש ע.ב.ד במשקל מַקְטָלָה." },
+                    { word: "בדיקה", type: "שורש ומשקל", reason: "שורש ב.ד.ק במשקל קְטִילָה." },
+                    { word: "טלפון", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "טכנאי", type: "בסיס וצורן סופי", reason: "בסיס: טכני + צורן: ַאי." },
+                    { word: "רגישות", type: "בסיס וצורן סופי", reason: "בסיס: רגיש + צורן: וּת." },
+                    { word: "מקלט", type: "שורש ומשקל", reason: "שורש ק.ל.ט במשקל מִקְטָל." }
+                ]
+            },
+            {
+                id: 4,
+                text: "ה<span class='highlight'>דִּימוֹקְרַטְיָה</span> מחייבת <span class='highlight'>סַבְלָנוּת</span> ו<span class='highlight'>הַקְשָׁבָה</span> לזולת. ה<span class='highlight'>שִׁלְטוֹן</span> המרכזי מנסה לשפר את ה<span class='highlight'>תַּשתִית</span> ה<span class='highlight'>עִירוֹנִית</span>.",
+                words: [
+                    { word: "דמוקרטיה", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "סבלנות", type: "בסיס וצורן סופי", reason: "בסיס: סבלן + צורן: וּת." },
+                    { word: "הקשבה", type: "שורש ומשקל", reason: "שורש ק.ש.ב במשקל הַקְטָלָה." },
+                    { word: "שלטון", type: "שורש ומשקל", reason: "שורש ש.ל.ט במשקל קִטְלוֹן." },
+                    { word: "תשתית", type: "שורש ומשקל", reason: "שורש ש.ת.ת במשקל תַּקְטִית." },
+                    { word: "עירונית", type: "בסיס וצורן סופי", reason: "בסיס: עירוני + צורן: ִית." }
+                ]
+            },
+            {
+                id: 5,
+                text: "ה<span class='highlight'>סְטוּדֶנְט</span> הצעיר הציג <span class='highlight'>רַעֲיוֹן</span> ל<span class='highlight'>הַמְצָאָה</span> מדעית בתחום ה<span class='highlight'>פִיזִיקָה</span>. ה<span class='highlight'>חַשְׁמַלַּאי</span> בדק את ה<span class='highlight'>בְּטִיחוּת</span> בבניין.",
+                words: [
+                    { word: "סטודנט", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "רעיון", type: "שורש ומשקל", reason: "שורש ר.ע.י במשקל קַטְלוֹן." },
+                    { word: "המצאה", type: "שורש ומשקל", reason: "שורש מ.צ.א במשקל הַקְטָלָה." },
+                    { word: "פיזיקה", type: "שאילה מלעז", reason: "מילה לועזית." },
+                    { word: "חשמלאי", type: "בסיס וצורן סופי", reason: "חשמל + ַאי." },
+                    { word: "בטיחות", type: "בסיס וצורן סופי", reason: "בטוח + וּת." }
+                ]
+            }
+        ];
+
+        // פרק שלישי - מילות קישור חלק א
+        const conjunctionMC = [
+            { q: "ירד גשם כבד, ____ נשארנו בבית.", options: ["לכן", "אבל", "כי", "למרות זאת"], correct: 0, reason: "קשר של תוצאה." },
+            { q: "הוא הצליח במבחן ____ המאמץ הרב שהשקיע.", options: ["בזכות", "למרות", "כדי", "לכן"], correct: 0, reason: "קשר של סיבה חיובית." },
+            { q: "הלכתי לישון מוקדם ____ לקום רענן בבוקר.", options: ["כדי", "בגלל", "לכן", "אבל"], correct: 0, reason: "קשר של תכלית." }
+        ];
+
+        // פרק שלישי - מילות קישור חלק ב (עודכן לאמריקאי)
+        const conjunctionReplace = [
+            { 
+                text: "הוא לא הגיע לבית הספר <span class='conjunction-word'>בשל</span> מחלה.", 
+                options: ["בגלל", "למרות", "אבל", "כדי"], 
+                correct: 0, 
+                reason: "סיבה" 
+            },
+            { 
+                text: "הצלחנו במשימה, <span class='conjunction-word'>אולם</span> הדרך הייתה קשה.", 
+                options: ["לפיכך", "אך", "כי", "כמו"], 
+                correct: 1, 
+                reason: "ניגוד" 
+            },
+            { 
+                text: "המשחק בוטל <span class='conjunction-word'>למרות</span> ההכנות הרבות.", 
+                options: ["בגלל", "כדי", "אף על פי", "לכן"], 
+                correct: 2, 
+                reason: "ויתור" 
+            },
+            { 
+                text: "הוא למד קשה, <span class='conjunction-word'>לפיכך</span> קיבל ציון גבוה.", 
+                options: ["משום כך", "מפני ש", "אף כי", "למען"], 
+                correct: 0, 
+                reason: "תוצאה" 
+            }
+        ];
+
+        // פונקציות רינדור
+        function renderVerbSection() {
+            const container = document.getElementById('verb-questions');
+            verbData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-card';
+                div.innerHTML = `
+                    <p class="font-bold mb-2">${index + 1}. ${item.original}</p>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input type="text" id="verb-root-${index}" class="input-box" placeholder="שורש">
+                        <input type="text" id="verb-binyan-${index}" class="input-box" placeholder="בניין">
+                    </div>
+                    <p class="text-indigo-600 mb-2">${item.target}</p>
+                    <input type="text" id="verb-complete-${index}" class="input-box" placeholder="השלמה">
+                    <div id="feedback-verb-${index}" class="feedback"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderNounSection() {
+            const container = document.getElementById('noun-questions-container');
+            nounSections.forEach((section, sIndex) => {
+                const div = document.createElement('div');
+                div.className = 'question-card';
+                div.innerHTML = `
+                    <p class="font-bold text-indigo-800 mb-2">קטע ${section.id}</p>
+                    <p class="mb-4 bg-gray-50 p-3 rounded border-r-4 border-indigo-500">${section.text}</p>
+                    <table>
+                        <thead>
+                            <tr><th>מילה</th><th>שורש ומשקל</th><th>בסיס וצורן</th><th>שאילה</th></tr>
+                        </thead>
+                        <tbody>
+                            ${section.words.map((w, wIndex) => `
+                                <tr>
+                                    <td><b>${w.word}</b></td>
+                                    <td><input type="radio" name="noun-${sIndex}-${wIndex}" value="שורש ומשקל"></td>
+                                    <td><input type="radio" name="noun-${sIndex}-${wIndex}" value="בסיס וצורן סופי"></td>
+                                    <td><input type="radio" name="noun-${sIndex}-${wIndex}" value="שאילה מלעז"></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div id="feedback-noun-${sIndex}" class="feedback"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderConjunctionMC() {
+            const container = document.getElementById('conjunction-questions');
+            conjunctionMC.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-card';
+                div.innerHTML = `
+                    <p class="font-bold mb-3">${index + 1}. ${item.q}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${item.options.map((opt, i) => `
+                            <label class="block p-2 border rounded cursor-pointer hover:bg-indigo-50">
+                                <input type="radio" name="conj-${index}" value="${i}" class="ml-2"> ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-conj-${index}" class="feedback"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderConjunctionReplace() {
+            const container = document.getElementById('conjunction-replacement-questions');
+            conjunctionReplace.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-card';
+                div.innerHTML = `
+                    <p class="font-bold mb-3">${index + 1}. המשפט: ${item.text}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${item.options.map((opt, i) => `
+                            <label class="block p-2 border rounded cursor-pointer hover:bg-indigo-50">
+                                <input type="radio" name="replace-${index}" value="${i}" class="ml-2"> ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-replace-${index}" class="feedback"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // בדיקה
+        function checkAll() {
+            let totalScore = 0;
+            const unit = 5;
+
+            // בדיקת פועל
+            verbData.forEach((item, index) => {
+                const r = document.getElementById(`verb-root-${index}`).value.trim();
+                const b = document.getElementById(`verb-binyan-${index}`).value.trim();
+                const c = document.getElementById(`verb-complete-${index}`).value.trim();
+                const f = document.getElementById(`feedback-verb-${index}`);
+                f.style.display = 'block';
+                if(r.includes(item.root) && b === item.binyan && c === item.completion) {
+                    totalScore += unit;
+                    f.className = "feedback correct"; f.innerText = "נכון! " + item.explanation;
+                } else {
+                    f.className = "feedback incorrect"; f.innerText = `טעות. תשובה: שורש ${item.root}, בניין ${item.binyan}, השלמה: ${item.completion}.`;
+                }
+            });
+
+            // בדיקת שם עצם
+            nounSections.forEach((section, sIndex) => {
+                const f = document.getElementById(`feedback-noun-${sIndex}`);
+                f.style.display = 'block'; f.className = "feedback bg-gray-50 border p-3";
+                let html = "";
+                section.words.forEach((w, wIndex) => {
+                    const sel = document.querySelector(`input[name="noun-${sIndex}-${wIndex}"]:checked`);
+                    const ok = sel && sel.value === w.type;
+                    if(ok) totalScore += 2;
+                    html += `<div class="${ok ? 'text-green-700' : 'text-red-700'}">${ok ? '✓' : '✗'} <b>${w.word}</b>: ${w.reason} (${w.type})</div>`;
+                });
+                f.innerHTML = html;
+            });
+
+            // בדיקת קישור א
+            conjunctionMC.forEach((item, index) => {
+                const sel = document.querySelector(`input[name="conj-${index}"]:checked`);
+                const f = document.getElementById(`feedback-conj-${index}`);
+                f.style.display = 'block';
+                if(sel && parseInt(sel.value) === item.correct) {
+                    totalScore += unit;
+                    f.className = "feedback correct"; f.innerText = "נכון!";
+                } else {
+                    f.className = "feedback incorrect"; f.innerText = `טעות. התשובה היא: ${item.options[item.correct]}`;
+                }
+            });
+
+            // בדיקת קישור ב
+            conjunctionReplace.forEach((item, index) => {
+                const sel = document.querySelector(`input[name="replace-${index}"]:checked`);
+                const f = document.getElementById(`feedback-replace-${index}`);
+                f.style.display = 'block';
+                if(sel && parseInt(sel.value) === item.correct) {
+                    totalScore += unit;
+                    f.className = "feedback correct"; f.innerText = "נכון!";
+                } else {
+                    f.className = "feedback incorrect"; f.innerText = `טעות. התשובה היא: ${item.options[item.correct]}`;
+                }
+            });
+
+            const scoreDisplay = document.getElementById('final-score');
+            scoreDisplay.style.display = 'block';
+            scoreDisplay.innerText = "המבחן נבדק בהצלחה. ההסברים מופיעים מתחת לכל שאלה.";
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        window.onload = () => {
+            renderVerbSection();
+            renderNounSection();
+            renderConjunctionMC();
+            renderConjunctionReplace();
+        };
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
